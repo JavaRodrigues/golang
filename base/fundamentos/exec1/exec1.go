@@ -1,5 +1,6 @@
 //programas exacutaveis iniciam package main
-
+package main
+//importa o pacote fmt
 import "fmt"
 
 func main() {
