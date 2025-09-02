@@ -2,25 +2,53 @@ package main
 
 import (
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"regexp"
+	"sync"
 )
+
+// titleRegex é uma expressão regular compilada para extrair títulos de HTML.
+// Usar MustCompile é eficiente aqui, pois a compilação ocorre apenas uma vez.
+var titleRegex = regexp.MustCompile("<title>(.*?)<\\/title>")
 
 // Google I/O 2012 - Go Concurrency Patterns
 
 // <-chan - canal somente-leitura
 func titulo(urls ...string) <-chan string {
 	c := make(chan string)
-	for _, url := range urls {
-		go func(url string) {
-			resp, _ := http.Get(url)
-			html, _ := ioutil.ReadAll(resp.Body)
+	var wg sync.WaitGroup
 
-			r, _ := regexp.Compile("<title>(.*?)<\\/title>")
-			c <- r.FindStringSubmatch(string(html))[1]
+	for _, url := range urls {
+		wg.Add(1)
+		go func(url string) {
+			defer wg.Done()
+
+			resp, err := http.Get(url)
+			if err != nil {
+				fmt.Printf("Erro ao acessar %s: %v\n", url, err)
+				return
+			}
+			defer resp.Body.Close()
+
+			html, err := io.ReadAll(resp.Body)
+			if err != nil {
+				fmt.Printf("Erro ao ler o corpo de %s: %v\n", url, err)
+				return
+			}
+
+			submatch := titleRegex.FindStringSubmatch(string(html))
+			if len(submatch) > 1 {
+				c <- submatch[1]
+			}
 		}(url)
 	}
+
+	go func() {
+		wg.Wait()
+		close(c)
+	}()
+
 	return c
 }
 

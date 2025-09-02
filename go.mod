@@ -1,4 +1,4 @@
-module golang-examples
+module github.com/JavaRodrigues/golang
 
 go 1.22
 

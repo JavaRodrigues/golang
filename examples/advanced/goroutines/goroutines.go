@@ -1,20 +1,24 @@
 package main
 
 import (
-    "fmt"
-    "time"
+	"fmt"
+	"sync"
 )
 
-func sayHello() {
-    fmt.Println("Hello from Goroutine!")
+func sayHello(wg *sync.WaitGroup) {
+	// Garante que 'Done' seja chamado quando a função terminar.
+	defer wg.Done()
+	fmt.Println("Hello from Goroutine!")
 }
 
 func main() {
-    // Starting a goroutine
-    go sayHello()
+	var wg sync.WaitGroup
+	wg.Add(1) // Informa ao WaitGroup que estamos esperando por uma goroutine.
 
-    // Allowing time for the goroutine to finish
-    time.Sleep(1 * time.Second)
+	// Starting a goroutine
+	go sayHello(&wg)
 
-    fmt.Println("Main function finished.")
+	// Espera até que a goroutine chame 'wg.Done()'.
+	wg.Wait()
+	fmt.Println("Main function finished.")
 }
