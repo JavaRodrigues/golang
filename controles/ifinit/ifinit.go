@@ -3,13 +3,11 @@ package main
 import (
 	"fmt"
 	"math/rand"
-	"time"
 )
 
 func numeroAleatorio() int {
-	s := rand.NewSource(time.Now().UnixNano())
-	r := rand.New(s)
-	return r.Intn(10)
+	// A partir do Go 1.20, não é mais necessário fazer o "seed" manualmente.
+	return rand.Intn(10)
 }
 
 func main() {

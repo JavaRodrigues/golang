@@ -16,18 +16,18 @@ type esportivoLuxuoso interface {
 	// pode adicionar mais métodos
 }
 
-type bwm7 struct{}
+type BMW7 struct{}
 
-func (b bwm7) ligarTurbo() {
+func (b BMW7) ligarTurbo() {
 	fmt.Println("Turbo...")
 }
 
-func (b bwm7) fazerBaliza() {
+func (b BMW7) fazerBaliza() {
 	fmt.Println("Baliza...")
 }
 
 func main() {
-	var b esportivoLuxuoso = bwm7{}
+	var b esportivoLuxuoso = BMW7{}
 	b.ligarTurbo()
 	b.fazerBaliza()
 }

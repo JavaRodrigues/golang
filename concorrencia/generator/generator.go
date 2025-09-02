@@ -52,9 +52,44 @@ func titulo(urls ...string) <-chan string {
 	return c
 }
 
+// fanIn (ou multiplexador) é um padrão de concorrência para combinar múltiplos
+// canais em um só. Esta versão é robusta e evita deadlocks.
+func fanIn(canais ...<-chan string) <-chan string {
+	var wg sync.WaitGroup
+	out := make(chan string)
+
+	// A função 'output' lê de um canal de entrada e envia para o canal de saída.
+	output := func(c <-chan string) {
+		for n := range c {
+			out <- n
+		}
+		wg.Done()
+	}
+
+	wg.Add(len(canais))
+	for _, c := range canais {
+		go output(c)
+	}
+
+	// Inicia uma goroutine para fechar o canal de saída 'out' depois que todas
+	// as goroutines de 'output' terminarem.
+	go func() {
+		wg.Wait()
+		close(out)
+	}()
+	return out
+}
+
 func main() {
 	t1 := titulo("https://www.cod3r.com.br", "https://www.google.com")
 	t2 := titulo("https://www.amazon.com", "https://www.youtube.com")
-	fmt.Println("Primeiros:", <-t1, "|", <-t2)
-	fmt.Println("Segundos:", <-t1, "|", <-t2)
+
+	// Unimos os canais para consumir os resultados à medida que chegam.
+	c := fanIn(t1, t2)
+
+	// Usar 'for range' em um canal é a forma segura de consumir todos os valores
+	// até que ele seja fechado, evitando deadlocks.
+	for titulo := range c {
+		fmt.Println("Título recebido:", titulo)
+	}
 }

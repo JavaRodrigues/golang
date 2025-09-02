@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strconv"
 )
 
 func main() {
@@ -19,17 +20,24 @@ func main() {
 
 	// Converting string to int
 	var strVal string = "123"
-	var strToInt int
-	fmt.Sscanf(strVal, "%d", &strToInt)
-	fmt.Printf("String: %s, Integer: %d\n", strVal, strToInt)
+	// strconv.Atoi é a forma idiomática de converter uma string para um int.
+	// É crucial tratar o erro que pode ocorrer.
+	strToInt, err := strconv.Atoi(strVal)
+	if err != nil {
+		fmt.Println("Erro ao converter string para int:", err)
+	} else {
+		fmt.Printf("String: %s, Integer: %d\n", strVal, strToInt)
+	}
 
 	// Converting int to string
 	var num int = 456
-	var numToStr string = fmt.Sprintf("%d", num)
+	// strconv.Itoa é a forma idiomática para converter um inteiro para string.
+	var numToStr string = strconv.Itoa(num)
 	fmt.Printf("Integer: %d, String: %s\n", num, numToStr)
 
 	// Converting boolean to string
 	var boolVal bool = true
-	var boolToStr string = fmt.Sprintf("%t", boolVal)
+	// strconv.FormatBool é a forma idiomática para converter um booleano para string.
+	var boolToStr string = strconv.FormatBool(boolVal)
 	fmt.Printf("Boolean: %t, String: %s\n", boolVal, boolToStr)
 }
