@@ -13,10 +13,11 @@ func PrintSlice[T any](s []T) {
 }
 
 // Generic function to find the maximum element in a slice
-func Max[T cmp.Ordered](s []T) T {
+// Retornar (T, bool) é um padrão idiomático em Go para indicar sucesso.
+func Max[T cmp.Ordered](s []T) (T, bool) {
 	if len(s) == 0 {
 		var zero T
-		return zero
+		return zero, false
 	}
 	max := s[0]
 	for _, v := range s {
@@ -24,7 +25,7 @@ func Max[T cmp.Ordered](s []T) T {
 			max = v
 		}
 	}
-	return max
+	return max, true
 }
 
 // Generic type for a Pair
@@ -47,11 +48,13 @@ func main() {
 	PrintSlice(stringSlice)
 
 	// Example usage of Max
-	maxInt := Max(intSlice)
-	fmt.Println("Max int:", maxInt)
+	if maxInt, ok := Max(intSlice); ok {
+		fmt.Println("Max int:", maxInt)
+	}
 
-	maxString := Max([]string{"apple", "banana", "cherry"})
-	fmt.Println("Max string:", maxString)
+	if maxString, ok := Max([]string{"apple", "banana", "cherry"}); ok {
+		fmt.Println("Max string:", maxString)
+	}
 
 	// Example usage of Pair
 	pair := NewPair("age", 30)

@@ -2,15 +2,38 @@ package main
 
 import (
 	"fmt"
+	"io"
+	"net/http"
+	"regexp"
 	"time"
-
-	"github.com/cod3rcursos/html"
 )
 
+// titulo busca o título de uma URL e o envia para um canal.
+func titulo(url string) <-chan string {
+	c := make(chan string)
+	go func() {
+		resp, err := http.Get(url)
+		if err != nil {
+			// Em caso de erro, a goroutine termina e nada é enviado ao canal.
+			// O select principal irá eventualmente sofrer um timeout.
+			return
+		}
+		defer resp.Body.Close()
+
+		html, _ := io.ReadAll(resp.Body)
+		r, _ := regexp.Compile("<title>(.*?)<\\/title>")
+		submatch := r.FindStringSubmatch(string(html))
+		if len(submatch) > 1 {
+			c <- submatch[1]
+		}
+	}()
+	return c
+}
+
 func oMaisRapido(url1, url2, url3 string) string {
-	c1 := html.Titulo(url1)
-	c2 := html.Titulo(url2)
-	c3 := html.Titulo(url3)
+	c1 := titulo(url1)
+	c2 := titulo(url2)
+	c3 := titulo(url3)
 
 	// estrutura de controle específica para concorrência
 	select {

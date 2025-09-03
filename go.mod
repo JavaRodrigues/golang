@@ -2,6 +2,4 @@ module github.com/JavaRodrigues/golang
 
 go 1.22
 
-require ( 
-    // Add any dependencies here
-)
+require github.com/google/uuid v1.6.0 // indirect
